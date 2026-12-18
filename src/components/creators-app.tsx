@@ -168,7 +168,7 @@ export default function CreatorsApp() {
                 catch (error) { setNotice({ tone: "error", text: error instanceof Error ? error.message : "Availability could not be saved." }); throw error; }
               }} onNotice={setNotice} />
             ) : (
-              <BookingDashboard creator={creator} bookings={bookings} preview={preview} onOpenAvailability={() => setScreen("availability")} onAction={bookingAction} onNotice={setNotice} onReload={() => loadBookings()} />
+              <BookingDashboard creator={creator} bookings={bookings} preview={preview} onOpenAvailability={() => setScreen("availability")} onAction={bookingAction} onNotice={setNotice} />
             )}
           </main>
           {notice && <div role="status" className={"toast toast-" + notice.tone}>{notice.text}<button onClick={() => setNotice(null)} aria-label="Dismiss">×</button></div>}

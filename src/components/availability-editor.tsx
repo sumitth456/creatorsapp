@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Copy, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 
 export type Slot = { startMinute: number; endMinute: number };
 export type DayAvailability = { weekday: number; slots: Slot[] };

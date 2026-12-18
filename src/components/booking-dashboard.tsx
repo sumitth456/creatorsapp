@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Clock3, MoreHorizontal, Video, Phone } from "lucide-react";
+import { CalendarDays, MoreHorizontal, Video, Phone } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
 export type Creator = { id: string; email: string; timezone?: string; firstName?: string | null; lastName?: string | null; username?: string | null };
@@ -24,7 +24,6 @@ export default function BookingDashboard({ creator, bookings, preview, onOpenAva
   onOpenAvailability: () => void;
   onAction: (action: "accept" | "decline" | "cancel", bookingId: string, reason?: string, message?: string) => Promise<void>;
   onNotice: (notice: { tone: "success" | "error" | "info"; text: string } | null) => void;
-  onReload: () => Promise<void>;
 }) {
   const [tab, setTab] = useState<"FANS" | "BRANDS">("FANS");
   const [selected, setSelected] = useState<Booking | null>(null);
