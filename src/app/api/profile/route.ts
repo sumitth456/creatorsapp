@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { profileSchema } from "@/lib/validation";
+import { publicUser } from "@/lib/public-user";
 
 export async function PATCH(request: Request) {
   const user = await currentUser();
@@ -11,7 +12,7 @@ export async function PATCH(request: Request) {
     const taken = await prisma.user.findFirst({ where: { username: { equals: data.username, mode: "insensitive" }, id: { not: user.id } }, select: { id: true } });
     if (taken) return NextResponse.json({ error: "That username is already taken." }, { status: 409 });
     const updated = await prisma.user.update({ where: { id: user.id }, data });
-    return NextResponse.json({ user: updated });
+    return NextResponse.json({ user: publicUser(updated) });
   } catch { return NextResponse.json({ error: "Profile details are invalid." }, { status: 400 }); }
 }
 
