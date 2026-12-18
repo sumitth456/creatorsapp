@@ -1,0 +1,18 @@
+CREATE TYPE "UserRole" AS ENUM ('CREATOR','FAN','ADMIN');
+CREATE TYPE "BookingStatus" AS ENUM ('PENDING','ACCEPTED','DECLINED','CANCELLED','COMPLETED','EXPIRED');
+CREATE TYPE "CallType" AS ENUM ('VIDEO','VOICE');
+CREATE TABLE "User" ("id" TEXT PRIMARY KEY,"email" TEXT UNIQUE,"phone" TEXT UNIQUE,"passwordHash" TEXT,"emailVerifiedAt" TIMESTAMP(3),"role" "UserRole" NOT NULL DEFAULT 'CREATOR',"firstName" TEXT,"lastName" TEXT,"username" TEXT UNIQUE,"avatarUrl" TEXT,"bio" TEXT,"timezone" TEXT NOT NULL DEFAULT 'Asia/Kolkata',"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "Availability" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"weekday" INTEGER NOT NULL,"startMinute" INTEGER NOT NULL,"endMinute" INTEGER NOT NULL,"isActive" BOOLEAN NOT NULL DEFAULT true,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,UNIQUE("userId","weekday","startMinute","endMinute"));
+CREATE INDEX "Availability_userId_weekday_idx" ON "Availability"("userId","weekday");
+CREATE TABLE "UnavailableDay" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"date" TIMESTAMP(3) NOT NULL,"label" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE("userId","date"));
+CREATE TABLE "Booking" ("id" TEXT PRIMARY KEY,"creatorId" TEXT NOT NULL REFERENCES "User"("id"),"fanId" TEXT REFERENCES "User"("id") ON DELETE SET NULL,"fanName" TEXT NOT NULL,"fanEmail" TEXT,"callType" "CallType" NOT NULL DEFAULT 'VIDEO',"durationMin" INTEGER NOT NULL DEFAULT 30,"startsAt" TIMESTAMP(3) NOT NULL,"priceInPaise" INTEGER NOT NULL,"currency" TEXT NOT NULL DEFAULT 'INR',"status" "BookingStatus" NOT NULL DEFAULT 'PENDING',"message" TEXT,"declineReason" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE INDEX "Booking_creatorId_startsAt_idx" ON "Booking"("creatorId","startsAt");
+CREATE INDEX "Booking_creatorId_status_idx" ON "Booking"("creatorId","status");
+CREATE TABLE "Session" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"tokenHash" TEXT NOT NULL UNIQUE,"expiresAt" TIMESTAMP(3) NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "Session_userId_expiresAt_idx" ON "Session"("userId","expiresAt");
+CREATE TABLE "VerificationCode" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"codeHash" TEXT NOT NULL,"expiresAt" TIMESTAMP(3) NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "VerificationCode_userId_expiresAt_idx" ON "VerificationCode"("userId","expiresAt");
+CREATE TABLE "PasswordResetToken" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"tokenHash" TEXT NOT NULL UNIQUE,"expiresAt" TIMESTAMP(3) NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "PasswordResetToken_userId_expiresAt_idx" ON "PasswordResetToken"("userId","expiresAt");
+CREATE TABLE "CreatorPricing" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL UNIQUE REFERENCES "User"("id") ON DELETE CASCADE,"videoPriceInPaise" INTEGER NOT NULL DEFAULT 150000,"voicePriceInPaise" INTEGER NOT NULL DEFAULT 80000,"updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE TABLE "BookingSettings" ("id" TEXT PRIMARY KEY,"userId" TEXT NOT NULL UNIQUE REFERENCES "User"("id") ON DELETE CASCADE,"breakMinutes" INTEGER NOT NULL DEFAULT 15,"minimumNoticeHours" INTEGER NOT NULL DEFAULT 24,"maximumAdvanceDays" INTEGER NOT NULL DEFAULT 30,"updatedAt" TIMESTAMP(3) NOT NULL);
