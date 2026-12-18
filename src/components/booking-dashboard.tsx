@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CalendarDays, Clock3, MoreHorizontal, Video, Phone } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 
-export type Creator = { id: string; email: string; firstName?: string | null; lastName?: string | null; username?: string | null };
+export type Creator = { id: string; email: string; timezone?: string; firstName?: string | null; lastName?: string | null; username?: string | null };
 export type Booking = {
   id: string;
   fanName: string;
