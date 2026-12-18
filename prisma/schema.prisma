@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CREATOR
+  FAN
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
+enum CallType {
+  VIDEO
+  VOICE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  phone         String?   @unique
+  passwordHash  String?
+  role          UserRole  @default(CREATOR)
+  firstName     String?
+  lastName      String?
+  username      String?   @unique
+  avatarUrl     String?
+  bio           String?
+  timezone      String    @default("Asia/Kolkata")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  availability  Availability[]
+  bookingsAsCreator Booking[] @relation("CreatorBookings")
+  bookingsAsFan     Booking[] @relation("FanBookings")
+  unavailableDays   UnavailableDay[]
+}
+
+model Availability {
+  id          String   @id @default(cuid())
+  userId      String
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekday])
+  @@unique([userId, weekday, startMinute, endMinute])
+}
+
+model UnavailableDay {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime
+  label     String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  creatorId      String
+  fanId          String?
+  fanName        String
+  fanEmail       String?
+  callType       CallType      @default(VIDEO)
+  durationMin    Int           @default(30)
+  startsAt       DateTime
+  priceInPaise   Int
+  currency       String        @default("INR")
+  status         BookingStatus @default(PENDING)
+  message        String?
+  declineReason  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  creator        User          @relation("CreatorBookings", fields: [creatorId], references: [id])
+  fan            User?         @relation("FanBookings", fields: [fanId], references: [id])
+
+  @@index([creatorId, startsAt])
+  @@index([creatorId, status])
+}
