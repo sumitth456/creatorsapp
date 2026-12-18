@@ -8,6 +8,7 @@ export type Creator = { id: string; email: string; timezone?: string; firstName?
 export type Booking = {
   id: string;
   fanName: string;
+  source?: "FAN" | "BRAND";
   fanEmail?: string | null;
   callType: "VIDEO" | "VOICE";
   durationMin: number;
@@ -28,8 +29,9 @@ export default function BookingDashboard({ creator, bookings, preview, onOpenAva
   const [tab, setTab] = useState<"FANS" | "BRANDS">("FANS");
   const [selected, setSelected] = useState<Booking | null>(null);
   const [dialog, setDialog] = useState<"decline" | "cancel" | null>(null);
-  const requests = bookings.filter((booking) => booking.status === "PENDING");
-  const upcoming = bookings.filter((booking) => booking.status === "ACCEPTED").sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const activeBookings = bookings.filter((booking) => (booking.source ?? "FAN") === tab);
+  const requests = activeBookings.filter((booking) => booking.status === "PENDING");
+  const upcoming = activeBookings.filter((booking) => booking.status === "ACCEPTED").sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const number = (term: string) => bookings.filter((booking) => booking.callType === term).length;
 
   return (

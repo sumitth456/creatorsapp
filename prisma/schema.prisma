@@ -27,6 +27,11 @@ enum CallType {
   VOICE
 }
 
+enum BookingSource {
+  FAN
+  BRAND
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String?   @unique
@@ -85,6 +90,7 @@ model Booking {
   fanId          String?
   fanName        String
   fanEmail       String?
+  source         BookingSource @default(FAN)
   callType       CallType      @default(VIDEO)
   durationMin    Int           @default(30)
   startsAt       DateTime
