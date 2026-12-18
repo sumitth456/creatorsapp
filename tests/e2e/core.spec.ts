@@ -29,6 +29,6 @@ test("mobile navigation opens and closes", async ({ page }) => {
   const sidebar = page.locator(".sidebar");
   await menu.click();
   await expect(sidebar).toHaveClass(/sidebar-open/);
-  await menu.click();
+  await page.getByRole("button", { name: "Close navigation" }).click();
   await expect(sidebar).not.toHaveClass(/sidebar-open/);
 });

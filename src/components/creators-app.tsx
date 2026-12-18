@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, LogOut, Menu } from "lucide-react";
+import { ArrowUpRight, CalendarDays, LogOut, Menu, X } from "lucide-react";
 import AuthForms from "@/components/auth-forms";
 import AvailabilityEditor, { type AvailabilityData } from "@/components/availability-editor";
 import BookingDashboard, { type Booking, type Creator } from "@/components/booking-dashboard";
@@ -136,7 +136,7 @@ export default function CreatorsApp() {
       )}
       {["dashboard", "availability"].includes(screen) && (
         <div className="dashboard">
-          <aside className={"sidebar " + (mobileNav ? "sidebar-open" : "")}>
+          <aside className={"sidebar " + (mobileNav ? "sidebar-open" : "")}><button className="mobile-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={18} /></button>
             <a className="sidebar-brand" href="#" onClick={(event) => { event.preventDefault(); setScreen("dashboard"); }}><span className="brand-mark" />Creators.app</a>
             <span className="rail-label">YOUR WEBSITE</span>
             <button className="website-link" onClick={() => setNotice({ tone: "info", text: "Website customization will be available when your creator site is configured." })}><span className="avatar avatar-dark">{firstName.slice(0, 1).toUpperCase()}</span><span>creators.app/{creator?.username ?? "yourname"}</span><ArrowUpRight size={16} /></button>
