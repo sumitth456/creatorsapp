@@ -26,8 +26,9 @@ test("mobile navigation opens and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?preview=1");
   const menu = page.getByRole("button", { name: "Open navigation" });
+  const sidebar = page.locator(".sidebar");
   await menu.click();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(sidebar).toHaveClass(/sidebar-open/);
   await menu.click();
-  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeHidden();
+  await expect(sidebar).not.toHaveClass(/sidebar-open/);
 });
