@@ -15,7 +15,7 @@ Keep `sslmode=require` in both URLs. Never commit connection strings or paste cr
 
 Import `sumitth456/creatorsapp` as a Next.js project with root directory `./`.
 
-Set these environment variables in the Vercel environments where the app will run:
+Set these environment variables for the Production environment:
 
 - `DATABASE_URL`: Neon pooled connection string.
 - `DIRECT_URL`: Neon direct connection string.
@@ -24,6 +24,8 @@ Set these environment variables in the Vercel environments where the app will ru
 - `RESEND_API_KEY`: Resend API key for email delivery.
 - `EMAIL_FROM`: verified sender identity permitted by Resend.
 
-After the variables are configured, apply the checked-in migrations using `npm run db:deploy` from a controlled deployment step with both database variables available. Do not expose migration credentials to browser code or commit them to Git.
+Set Vercel's Build Command to `npm run vercel-build`. This runs `prisma migrate deploy` against `DIRECT_URL`, then runs the normal production build. The same Neon database should not be shared by untrusted Preview deployments; create a separate Neon branch/database before configuring Preview environment variables.
+
+Do not expose migration credentials to browser code or commit them to Git. After the first deployment, set `APP_URL` to the actual deployed origin and redeploy.
 
 OAuth buttons remain disabled until real provider credentials and callbacks exist. Payments/refunds and live calls are not enabled; configure provider webhooks and reconciliation before accepting real payments.
