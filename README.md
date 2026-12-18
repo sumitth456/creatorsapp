@@ -1,22 +1,39 @@
 # Creators.app
 
-A responsive creator booking platform built from the supplied product design assignment.
+A creator booking workspace based on the supplied 87-page technical assignment. The repository includes a responsive public landing view, email account flow, booking dashboard, and availability and pricing editor.
 
-## Planned stack
+## Stack
 
-- Next.js App Router and React
-- TypeScript
-- Tailwind CSS
-- Prisma ORM with PostgreSQL
-- Auth.js-compatible authentication architecture
-- Vitest and Playwright for automated testing
+Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Prisma, Zod, Vitest and Playwright.
 
-## Development status
+## Features
 
-Project repository initialized. Implementation and verification are in progress.
+- Email/password signup and login with hashed passwords, expiring email verification codes and secure server sessions.
+- Creator profile editing and username availability.
+- Booking dashboard with details and protected accept/decline/cancel endpoints.
+- Persistent weekly availability, unavailable dates, booking rules and call prices.
+- Responsive layouts and labeled preview data at /?preview=1.
 
-## Environment
+OAuth, object storage, payments/refunds and live calls require external provider credentials and integration. Preview interactions are not production persistence.
 
-Copy `.env.example` to `.env.local` and configure the required database and authentication values before running the application.
+## Local setup
 
-Never commit real secrets or production credentials.
+1. Install Node.js 22+ and PostgreSQL.
+2. Copy .env.example to .env and set the values below.
+3. Run npm install.
+4. Run npm run db:deploy (or npm run db:migrate during schema development).
+5. Run npm run dev.
+
+Required environment: DATABASE_URL, AUTH_SECRET (minimum 32 chars), APP_URL, RESEND_API_KEY and EMAIL_FROM. Never commit .env.
+
+## Commands
+
+npm run typecheck, npm run lint, npm test, npm run test:e2e and npm run build.
+
+## Database and deployment
+
+See docs/ARCHITECTURE.md, docs/DEPLOYMENT.md and docs/TESTING.md. Use Neon for managed PostgreSQL and configure Vercel environment variables before deployment. GitHub Actions checks pull requests.
+
+## Known limitations
+
+Several alternate states in the design reference remain outstanding. See work/screen-checklist.md. Phone authentication, photo storage/cropping, website customization, OAuth, payments/refunds and live calls remain incomplete or disabled pending provider integration.
