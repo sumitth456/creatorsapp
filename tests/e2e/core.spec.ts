@@ -18,6 +18,8 @@ test("mobile navigation reaches unavailable dates", async ({ page }) => {
  await page.setViewportSize({width:390,height:844});
  await page.goto("/?preview=1");
  await page.getByRole("button",{name:"Open navigation"}).click();
+ await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
+ await page.getByRole("button",{name:"Open navigation"}).click();
  await page.getByRole("button",{name:/Manage availability/}).click();
  await page.getByRole("button",{name:"Add unavailable days"}).click();
  await expect(page.getByRole("dialog",{name:"Add unavailable days"})).toBeVisible();
