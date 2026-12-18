@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, CircleUserRound, Copy, LogOut, Menu, Settings2, Video } from "lucide-react";
+import { ArrowUpRight, CalendarDays, LogOut, Menu } from "lucide-react";
 import AuthForms from "@/components/auth-forms";
 import AvailabilityEditor, { type AvailabilityData } from "@/components/availability-editor";
 import BookingDashboard, { type Booking, type Creator } from "@/components/booking-dashboard";

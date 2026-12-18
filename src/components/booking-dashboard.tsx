@@ -17,7 +17,7 @@ export type Booking = {
   message?: string | null;
 };
 
-export default function BookingDashboard({ creator, bookings, preview, onOpenAvailability, onAction, onNotice, onReload }: {
+export default function BookingDashboard({ creator, bookings, preview, onOpenAvailability, onAction, onNotice }: {
   creator: Creator | null;
   bookings: Booking[];
   preview: boolean;
