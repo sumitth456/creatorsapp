@@ -7,7 +7,7 @@ vi.mock("nodemailer", () => ({
 }));
 
 import nodemailer from "nodemailer";
-import { EmailConfigurationError, EmailDeliveryError, sendEmail } from "@/lib/email";
+import { EmailConfigurationError, EmailDeliveryError, sendEmail } from "./email";
 
 const smtpKeys = ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASS", "EMAIL_FROM"] as const;
 const originalEnv = Object.fromEntries(smtpKeys.map((key) => [key, process.env[key]]));
