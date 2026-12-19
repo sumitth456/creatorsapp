@@ -11,6 +11,13 @@ function secret() {
   return value;
 }
 
+export function assertVerificationReady() {
+  secret();
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    throw new Error("Email delivery is not configured.");
+  }
+}
+
 export function digest(value: string) {
   return createHmac("sha256", secret()).update(value).digest("hex");
 }
