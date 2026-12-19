@@ -24,8 +24,10 @@ Set these environment variables for the Production environment:
 - `RESEND_API_KEY`: Resend API key for email delivery.
 - `EMAIL_FROM`: verified sender identity permitted by Resend.
 
-Set Vercel's Build Command to `npm run vercel-build`. This runs `prisma migrate deploy` against `DIRECT_URL`, then runs the normal production build. The same Neon database should not be shared by untrusted Preview deployments; create a separate Neon branch/database before configuring Preview environment variables.
+Set Vercel's Build Command to `npm run vercel-build`. The build command runs `prisma migrate deploy` only for Production deployments, then runs the normal build. Preview deployments never run migrations. Do not assign production database credentials to Preview; use a separate Neon branch/database if Preview needs persistent data. If safe Preview credentials are unavailable, omit database credentials from Preview and keep preview-only flows clearly non-persistent.
 
-Do not expose migration credentials to browser code or commit them to Git. After the first deployment, set `APP_URL` to the actual deployed origin and redeploy.
+Do not expose migration credentials to browser code or commit them to Git. Configure `APP_URL` to the actual deployed origin. OAuth buttons remain disabled until real provider credentials and callbacks exist. Payments/refunds and live calls are not enabled; configure provider webhooks and reconciliation before accepting real payments.
 
-OAuth buttons remain disabled until real provider credentials and callbacks exist. Payments/refunds and live calls are not enabled; configure provider webhooks and reconciliation before accepting real payments.
+## Production deployment gate
+
+Before the first production deployment, confirm in Neon that any previously exposed database password has been rotated. Update the Production `DATABASE_URL` and `DIRECT_URL` in Vercel without copying either value into logs, source control, or chat. Confirm that Preview has no access to those Production secrets. Only then run production migrations and deploy.
