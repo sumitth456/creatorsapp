@@ -1,6 +1,9 @@
 import { createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { assertEmailDeliveryReady, sendEmail } from "@/lib/email";
+
+export { sendEmail };
 
 const cookieName = "creators_session";
 const sessionDurationDays = 30;
@@ -13,9 +16,8 @@ function secret() {
 
 export function assertVerificationReady() {
   const value = process.env.AUTH_SECRET;
-  if (!value || value.length < 32 || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-    throw new Error("Verification service is not configured.");
-  }
+  if (!value || value.length < 32) throw new Error("Verification service is not configured.");
+  assertEmailDeliveryReady();
 }
 
 export function digest(value: string) {
@@ -70,18 +72,6 @@ export async function clearSession() {
   const token = jar.get(cookieName)?.value;
   if (token) await prisma.session.deleteMany({ where: { tokenHash: digest(token) } });
   jar.delete(cookieName);
-}
-
-export async function sendEmail(to: string, subject: string, text: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) throw new Error("Email delivery is not configured.");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, subject, text })
-  });
-  if (!response.ok) throw new Error("Email delivery failed.");
 }
 
 export async function sendVerificationEmail(email: string, code: string) {
