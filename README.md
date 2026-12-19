@@ -14,7 +14,7 @@ Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Prisma,
 - Persistent weekly availability, unavailable dates, booking rules and call prices.
 - Responsive layouts and labeled preview data at /?preview=1.
 
-OAuth, object storage, payments/refunds and live calls require external provider credentials and integration. Preview interactions are not production persistence.
+OAuth, object storage, payments/refunds and live calls require external provider credentials and integration. CI mocks Nodemailer; it never sends real email. Preview interactions are not production persistence.
 
 ## Local setup
 
@@ -24,7 +24,7 @@ OAuth, object storage, payments/refunds and live calls require external provider
 4. Run npm run db:deploy (or npm run db:migrate during schema development).
 5. Run npm run dev.
 
-Required environment: DATABASE_URL, AUTH_SECRET (minimum 32 chars), APP_URL, RESEND_API_KEY and EMAIL_FROM. Never commit .env.
+Required environment: DATABASE_URL, AUTH_SECRET (minimum 32 chars), APP_URL, SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS and EMAIL_FROM. Email is sent from a Gmail account over SMTP using a Google App Password. Never commit .env or share the App Password.
 
 ## Commands
 
