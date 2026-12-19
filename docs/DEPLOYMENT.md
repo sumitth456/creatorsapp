@@ -21,8 +21,14 @@ Set these environment variables for the Production environment:
 - `DIRECT_URL`: Neon direct connection string.
 - `AUTH_SECRET`: randomly generated secret of at least 32 characters.
 - `APP_URL`: the deployed Vercel origin, for example `https://your-project.vercel.app`.
-- `RESEND_API_KEY`: Resend API key for email delivery.
-- `EMAIL_FROM`: verified sender identity permitted by Resend.
+- `SMTP_HOST`: `smtp.gmail.com`.
+- `SMTP_PORT`: `587`.
+- `SMTP_SECURE`: `false` (the server requires STARTTLS).
+- `SMTP_USER`: the full Gmail address used to send mail.
+- `SMTP_PASS`: a Google App Password stored as a Vercel Secret. Never commit or share it.
+- `EMAIL_FROM`: `Creators.app <your-full-gmail-address@gmail.com>`.
+
+The verification and password-reset routes use Node.js runtime and Nodemailer over Gmail SMTP. Production mail requires a Gmail account with 2-Step Verification and a current App Password. Do not use the regular Google account password. Tests mock Nodemailer and never send messages.
 
 Set Vercel's Build Command to `npm run vercel-build`. The build command runs `prisma migrate deploy` only for Production deployments, then runs the normal build. Preview deployments never run migrations. Do not assign production database credentials to Preview; use a separate Neon branch/database if Preview needs persistent data. If safe Preview credentials are unavailable, omit database credentials from Preview and keep preview-only flows clearly non-persistent.
 
