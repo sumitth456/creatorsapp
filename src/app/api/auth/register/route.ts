@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { digest, hashPassword, sendVerificationEmail } from "@/lib/auth";
+import { assertVerificationReady, digest, hashPassword, sendVerificationEmail } from "@/lib/auth";
 import { emailSchema, passwordSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -9,6 +9,7 @@ export async function POST(request: Request) {
     const input = await request.json();
     const email = emailSchema.parse(input.email);
     const password = passwordSchema.parse(input.password);
+    assertVerificationReady();
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return NextResponse.json({ error: existing.emailVerifiedAt ? "An account with this email already exists." : "Verify your email or request a new verification code." }, { status: 409 });
     const user = await prisma.user.create({ data: { email, passwordHash: await hashPassword(password) } });
