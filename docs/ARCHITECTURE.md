@@ -8,4 +8,4 @@ Next.js 15 App Router with React 19 and strict TypeScript. Server route handlers
 - prisma contains the schema and migrations
 - tests contains unit and browser workflows
 
-The preview route uses sample presentation data and never persists it. Production account workflows require a migrated PostgreSQL database and email provider. Payments/refunds, OAuth, profile object storage and live video are not configured.
+The preview route uses sample presentation data and never persists it. Production account workflows require a migrated PostgreSQL database and Gmail SMTP settings. Node.js route handlers use Nodemailer with STARTTLS for verification and password-reset mail; tests mock the transport. Payments/refunds, OAuth, profile object storage and live video are not configured.

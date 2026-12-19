@@ -12,7 +12,7 @@ export default function AuthForms({ mode, busy, notice, onNotice, onNavigate, on
   busy: boolean;
   notice: Notice;
   onNotice: (notice: Notice) => void;
-  onNavigate: (screen: "signup" | "login" | "reset" | "dashboard") => void;
+  onNavigate: (screen: "signup" | "login" | "verify" | "reset" | "dashboard") => void;
   onAuthenticate: (action: "register" | "login" | "verify", payload: Payload) => Promise<void>;
   onSaveProfile: (payload: { firstName: string; lastName: string; username: string; bio?: string; timezone: string }) => Promise<void>;
 }) {
@@ -34,6 +34,20 @@ export default function AuthForms({ mode, busy, notice, onNotice, onNavigate, on
       const response = await fetch("/api/auth/password-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
       const result = await response.json();
       onNotice({ tone: response.ok ? "success" : "error", text: result.message ?? result.error ?? "Reset request could not be completed." });
+    }
+  }
+
+  async function resendVerificationCode() {
+    try {
+      const response = await fetch("/api/auth/verify/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const result = await response.json();
+      onNotice({ tone: response.ok ? "info" : "error", text: result.message ?? result.error ?? "Code could not be sent." });
+    } catch {
+      onNotice({ tone: "error", text: "Could not reach the account service." });
     }
   }
 
@@ -87,7 +101,11 @@ export default function AuthForms({ mode, busy, notice, onNotice, onNavigate, on
           <button className="button-outline button-wide" disabled>Continue with Apple <small>Not configured</small></button>
           <p className="legal-note">By continuing, you agree to our Terms and Privacy Policy.</p>
         </>}
-        {mode === "login" && <p className="switch-note">New to Creators.app? <button className="text-link" onClick={() => onNavigate("signup")}>Create account</button></p>}
+        {mode === "login" && <>
+          <button type="button" className="text-link" onClick={() => void resendVerificationCode()}>Resend email verification code</button>
+          <button type="button" className="text-link" onClick={() => onNavigate("verify")}>Enter verification code</button>
+          <p className="switch-note">New to Creators.app? <button className="text-link" onClick={() => onNavigate("signup")}>Create account</button></p>
+        </>}
         {mode === "signup" && <p className="switch-note">Already have an account? <button className="text-link" onClick={() => onNavigate("login")}>Log in</button></p>}
       </section>
     </main>
