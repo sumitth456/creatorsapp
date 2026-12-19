@@ -11,6 +11,12 @@ jobs:
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/creatorsapp?schema=public
       AUTH_SECRET: ci-only-secret-that-is-not-used-for-production-123456789
       APP_URL: http://localhost:3000
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: "587"
+      SMTP_SECURE: "false"
+      SMTP_USER: ci@example.com
+      SMTP_PASS: ci-only-not-a-real-password
+      EMAIL_FROM: Creators.app <ci@example.com>
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
