@@ -12,9 +12,9 @@ function secret() {
 }
 
 export function assertVerificationReady() {
-  secret();
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-    throw new Error("Email delivery is not configured.");
+  const value = process.env.AUTH_SECRET;
+  if (!value || value.length < 32 || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    throw new Error("Verification service is not configured.");
   }
 }
 
