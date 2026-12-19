@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { digest, sendEmail } from "@/lib/auth";
-import { emailSchema } from "@/lib/validation";
+import { emailSchema, firstZodMessage } from "@/lib/validation";
 
 export async function POST(request: Request) {
   try {
@@ -17,5 +18,8 @@ export async function POST(request: Request) {
       await sendEmail(email, "Reset your Creators.app password", origin + "/reset-password?token=" + encodeURIComponent(token));
     }
     return NextResponse.json({ message: "If an account exists, a reset link has been sent." });
-  } catch { return NextResponse.json({ error: "Password reset delivery is not configured." }, { status: 503 }); }
+  } catch (error) {
+    if (error instanceof ZodError) return NextResponse.json({ error: firstZodMessage(error) }, { status: 400 });
+    return NextResponse.json({ error: "Password reset delivery is not configured." }, { status: 503 });
+  }
 }

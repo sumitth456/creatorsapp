@@ -54,7 +54,8 @@ export async function currentUser() {
     where: { tokenHash: digest(token) },
     include: { user: true }
   });
-  if (!session || session.expiresAt <= new Date() || !session.user.emailVerifiedAt) return null;
+  if (!session || session.expiresAt <= new Date()) return null;
+  if (!session.user.emailVerifiedAt && !session.user.phoneVerifiedAt) return null;
   return session.user;
 }
 
@@ -79,4 +80,25 @@ export async function sendEmail(to: string, subject: string, text: string) {
 
 export async function sendVerificationEmail(email: string, code: string) {
   return sendEmail(email, "Your Creators.app verification code", "Your code is " + code + ". It expires in 10 minutes.");
+}
+
+export async function sendSms(to: string, text: string) {
+  const sid = process.env.TWILIO_ACCOUNT_SID;
+  const token = process.env.TWILIO_AUTH_TOKEN;
+  const from = process.env.TWILIO_FROM;
+  if (!sid || !token || !from) throw new Error("SMS delivery is not configured.");
+  const body = new URLSearchParams({ To: to, From: from, Body: text });
+  const response = await fetch("https://api.twilio.com/2010-04-01/Accounts/" + sid + "/Messages.json", {
+    method: "POST",
+    headers: {
+      Authorization: "Basic " + Buffer.from(sid + ":" + token).toString("base64"),
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body
+  });
+  if (!response.ok) throw new Error("SMS delivery failed.");
+}
+
+export function isAuthConfigError(error: unknown) {
+  return error instanceof Error && (error.message.includes("AUTH_SECRET") || error.message.includes("Email delivery") || error.message.includes("SMS delivery"));
 }

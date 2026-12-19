@@ -25,7 +25,7 @@ export async function PUT(request: Request) {
     const body = availabilitySchema.parse(await request.json());
     if (!Intl.supportedValuesOf("timeZone").includes(body.timezone)) return NextResponse.json({ error: "Select a supported timezone." }, { status: 400 });
     await prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: user.id }, data: { timezone: body.timezone } });
+      await tx.user.update({ where: { id: user.id }, data: { timezone: body.timezone, bookingsReadyAt: new Date() } });
       await tx.availability.deleteMany({ where: { userId: user.id } });
       const slots = body.days.flatMap((day) => day.slots.map((slot) => ({ userId: user.id, weekday: day.weekday, ...slot })));
       if (slots.length) await tx.availability.createMany({ data: slots });
