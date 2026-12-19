@@ -35,8 +35,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ message: "A new code has been sent." });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Email delivery")) {
-      return NextResponse.json({ error: "Email delivery is not configured. Try again later." }, { status: 503 });
+    if (error instanceof Error && error.message.includes("Verification service")) {
+      return NextResponse.json({ error: "Email verification is not configured. Try again later." }, { status: 503 });
     }
     return NextResponse.json({ error: "Code could not be sent. Check the submitted email and try again." }, { status: 400 });
   }
