@@ -1,8 +1,11 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { EmailConfigurationError, EmailDeliveryError } from "@/lib/email";
 import { assertVerificationReady, digest, sendVerificationEmail } from "@/lib/auth";
 import { emailSchema } from "@/lib/validation";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -37,6 +40,11 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof Error && error.message.includes("Verification service")) {
       return NextResponse.json({ error: "Email verification is not configured. Try again later." }, { status: 503 });
+    }
+    if (error instanceof EmailConfigurationError) return NextResponse.json({ error: "Email verification is not configured. Try again later." }, { status: 503 });
+    if (error instanceof EmailDeliveryError) {
+      const message = error.reason === "authentication" ? "Email provider authentication failed. Check the SMTP credentials." : "Verification email could not be delivered. Try again later.";
+      return NextResponse.json({ error: message }, { status: 502 });
     }
     return NextResponse.json({ error: "Code could not be sent. Check the submitted email and try again." }, { status: 400 });
   }
