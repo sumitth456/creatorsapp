@@ -51,6 +51,19 @@ describe("SMTP email delivery", () => {
     });
   });
 
+  it("waits for the SMTP server to accept the message", async () => {
+    let releaseSend!: () => void;
+    sendMail.mockImplementationOnce(() => new Promise<void>((resolve) => { releaseSend = resolve; }));
+    let completed = false;
+    const sending = sendEmail("fan@example.com", "Verification", "Code").then(() => { completed = true; });
+
+    await Promise.resolve();
+    expect(completed).toBe(false);
+    releaseSend();
+    await sending;
+    expect(completed).toBe(true);
+  });
+
   it("rejects when SMTP configuration is incomplete", async () => {
     delete process.env.SMTP_PASS;
     await expect(sendEmail("fan@example.com", "Verification", "Code")).rejects.toBeInstanceOf(EmailConfigurationError);
