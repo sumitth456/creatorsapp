@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     await sendVerificationEmail(email, code);
     return NextResponse.json({ message: "Verification email sent." }, { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Email delivery")) return NextResponse.json({ error: "Email delivery is not configured. Add Resend credentials to continue." }, { status: 503 });
+    if (error instanceof Error && error.message.includes("Verification service")) return NextResponse.json({ error: "Email verification is not configured. Try again later." }, { status: 503 });
     return NextResponse.json({ error: "Registration could not be completed. Check the submitted details." }, { status: 400 });
   }
 }
